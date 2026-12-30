@@ -24,7 +24,7 @@ Every finding is covered by a test in `tests/test_vulnerabilities.py`. The tests
 ## Quick start
 
 ```bash
-git clone https://github.com/MohamedAbuAlSaud/vuln-flask-lab.git
+git clone https://github.com/MohamedAbu-Al-Saud/vuln-flask-lab.git
 cd vuln-flask-lab
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
