@@ -1,83 +1,83 @@
-# DEVELOPER — شرح المشروع بالبلدي
+# DEVELOPER — how this lab is built
 
-المشروع ده معمول للتعلم: كل صفحة فيها ثغرة حقيقية شغالة، وكل ثغرة ليها تقرير في `docs/` بيشرحها ويقول إزاي تتصلح. الملف ده بيشرح كل ملف بيعمل إيه وإزاي تضيف لاب جديد.
+This project is built to be learned from: every page carries a real, working flaw, and every flaw has a report in `docs/` explaining it and how to fix it. This file explains what each file does and how to add a lab.
 
-## تحذير قبل أي حاجة
+## Read this first
 
-ده تطبيق **متعمد** إنه يكون ضعيف. متشغّلوش على سيرفر عام ولا تحطوا فيه بيانات حقيقية. شغّله على جهازك أو شبكة لاب بس.
+This application is **intentionally** weak. Do not run it on a public server and do not put real data in it. Run it on your machine or on a lab network.
 
-## الملفات واحدة واحدة
+## Files one by one
 
 **`run.py`**
-بيشغّل التطبيق على `HOST` و`PORT` من البيئة (افتراضي 127.0.0.1:5000). بيستخدم `use_reloader=False` عشان ميعملش نسختين من السيرفر وقت التجربة.
+Starts the app on `HOST` and `PORT` from the environment (default `127.0.0.1:5000`). It disables the reloader so a demo run does not spawn two servers.
 
 **`app/__init__.py`**
-`create_app()` هي اللي بتبني التطبيق: بتحمّل الإعدادات، تعمل مجلد قاعدة البيانات والملفات لو مش موجود، تسجّل كل الـblueprints، تجهّز قاعدة البيانات بالبيانات الأولية، وتمرّر قايمة اللابس (`LABS`) لكل الصفحات عشان الصفحة الرئيسية تعرض الكروت. فيها كمان معالج 404.
+`create_app()` builds the application: loads settings, creates the database and file folders if they are missing, registers every blueprint, seeds the database, and exposes the `LABS` list so the home page can render one card per lab. The 404 handler lives here too.
 
 **`app/config.py`**
-كل الإعدادات في مكان واحد، وكلها بتتقرأ من متغيرات البيئة بقيم افتراضية ضعيفة عن قصد (زي `SECRET_KEY`). لو بتشغّل اللاب في مكان تاني، غيّر القيم من برة الملف مش من جواه.
+All settings in one place, every one read from the environment with a weak default on purpose (such as `SECRET_KEY`). If you run the lab somewhere else, override the values from outside the file, not inside it.
 
 **`app/db.py`**
-الجداول (`users`, `invoices`, `comments`)، البيانات الأولية (حسابات اللاب والفواتير والتعليقات)، ودوال `get_db` و`close_db` و`init_db`. أي لاب محتاج بيانات بياخدها من هنا.
+The tables (`users`, `invoices`, `comments`), the seed data (lab accounts, invoices, guestbook entries), and `get_db`, `close_db`, `init_db`. Any lab that needs data reads it from here.
 
 **`app/auth.py`**
-دوال الجلسة: `current_user` و`login_required` و`login_user` و`logout_user`. لاب الـIDOR بيستخدم `login_required` عشان تبان الفكرة: مسجّل دخول بس بيشوف بيانات غيره.
+Session helpers: `current_user`, `login_required`, `login_user`, `logout_user`. The IDOR lab uses `login_required` so the point is visible: you are signed in and still read someone else's data.
 
 **`app/main.py`**
-الصفحة الرئيسية، `/health`، صفحة `/lab-files`، و`/internal/secret` — الـendpoint الداخلي اللي بيرد على localhost بس، وهو هدف لاب الـSSRF.
+Home page, `/health`, `/lab-files`, and `/internal/secret` — the internal endpoint that answers only to localhost, which is the target of the SSRF lab.
 
-**`app/vulnerabilities/`** — كل ثغرة في ملف لوحدها:
+**`app/vulnerabilities/`** — one file per flaw:
 
-- **`sqli.py`**: بيبني استعلام الدخول بـf-string. الثغرة سطر واحد: `f"SELECT ... WHERE username = '{username}' ..."`.
-- **`xss.py`**: بياخد `q` من الـURL والتقييمات من الجدول ويبعتهم للقالب، والقالب بيستخدم `|safe`.
-- **`idor.py`**: صفحة الفواتير بتفلتر بـ`owner_id`، لكن صفحة الفاتورة الواحدة بتجيب بالـid من غير أي تشييك ملكية.
-- **`ssrf.py`**: بيجيب أي URL بـ`requests.get` من غير أي فلترة.
-- **`cmdi.py`**: بيبني أمر `ping` بـf-string وينفذه بـ`shell=True`.
-- **`traversal.py`**: `os.path.join(UPLOAD_DIR, name)` وبعدها `open` من غير ما يتأكد إن المسار جوه المجلد.
-- **`deserialization.py`**: الكوكي `prefs` متخزنة بـ`pickle` + base64، وبتتحمّل بـ`pickle.loads` في كل طلب.
-- **`broken_auth.py`**: توكن شبه JWT، والمتحقق بيصدّق `alg` اللي جوه التوكن، فلو `none` بيعديه من غير توقيع.
+- **`sqli.py`**: builds the login query with an f-string. The flaw is one line: `f"SELECT ... WHERE username = '{username}' ..."`.
+- **`xss.py`**: takes `q` from the URL and comments from the table and hands them to the template, which renders them with `|safe`.
+- **`idor.py`**: the list page filters by `owner_id`, but the detail page fetches by id with no ownership check.
+- **`ssrf.py`**: fetches any URL with `requests.get`, with no filtering.
+- **`cmdi.py`**: builds a `ping` command with an f-string and runs it with `shell=True`.
+- **`traversal.py`**: `os.path.join(UPLOAD_DIR, name)` followed by `open`, with no check that the path stayed inside the folder.
+- **`deserialization.py`**: the `prefs` cookie is a pickled object in base64, loaded with `pickle.loads` on every request.
+- **`broken_auth.py`**: a JWT-shaped token whose verifier trusts the `alg` named inside the token, so `none` passes without a signature.
 
 **`app/vulnerabilities/__init__.py`**
-بيجمع الـblueprints كلها في `BLUEPRINTS` وبيسجلها على التطبيق. تضيف لاب جديد؟ ضيفه هنا.
+Collects the blueprints in `BLUEPRINTS` and registers them on the app. Adding a lab means adding it here.
 
 **`app/templates/`**
-قالب واحد أساسي (`base.html`) فيه الشريط والتحذير والفوتر، وكل لاب ليه قالب. القوالب بتعرض الـpayload اللي تجربه، والاستعلام أو الأمر اللي اتنفذ، والنتيجة — عشان المتعلم يشوف اللي بيحصل مش يتخيله.
+One base template (`base.html`) with the bar, the warning banner and the footer, plus one template per lab. Each template shows the payload to try, the query or command that ran, and the result, so a learner sees what happened instead of imagining it.
 
 **`app/static/style.css`**
-كل التصميم. ثيم غامق، كروت، جداول، بلوكات كود. مفيش أي JavaScript في المشروع كله، الصفحات HTML عادي.
+The whole design: dark theme, cards, tables, code blocks. There is no JavaScript anywhere in the project; the pages are plain HTML.
 
 **`docs/`**
-تقرير لكل ثغرة: الوصف، CVSS (المتجه والدرجة)، خطوات الاستغلال بالأوامر، الدليل (سكرين شوت)، التأثير، والإصلاح بكود. `docs/index.md` فيه جدول بكل الثغرات.
+One report per flaw: description, CVSS (vector and score), exploitation steps with commands, evidence (screenshot), impact, and the fix in code. `docs/index.md` is the table of all eight.
 
 **`docs/screenshots/`**
-الصور اللي اتاخدت من التطبيق وهو شغّال: كل ثغرة اتستغلت فعلاً وصورت النتيجة. مش رسومات ولا mockups.
+Captured from the running app: each flaw was exploited and the result photographed. Not mockups.
 
 **`lab_files/`**
-الملفات اللي لاب الـpath traversal بيبدأ منها. `../app/config.py` بيطلع منها لملف الإعدادات.
+The two sample files the path traversal lab starts from. `../app/config.py` walks out of this folder into the application source.
 
 **`tests/`**
-`conftest.py` بيجهز التطبيق بقاعدة بيانات مؤقتة وسيرفر حقيقي على بورت فاضي (عشان لابي الـSSRF والـcommand injection يتنفذوا بجد مش بـmock). `test_vulnerabilities.py` فيه اختبار لكل ثغرة بيتأكد إنها **شغالة** — يعني لو حد صلّح ثغرة بالغلط الاختبار هيفشل ويقوله.
+`conftest.py` builds the app on a temporary database and starts a real server on a free port, so the SSRF and command injection labs run for real rather than against a mock. `test_vulnerabilities.py` asserts that every flaw **works**, which means the suite fails loudly if a lab is accidentally patched.
 
-## إزاي تضيف لاب جديد
+## Adding a lab
 
-1. اعمل ملف في `app/vulnerabilities/` فيه `bp = Blueprint(...)` والراوت اللي فيه الثغرة.
-2. اعمل قالب في `app/templates/` يورث من `base.html`.
-3. سجّل الـblueprint في `app/vulnerabilities/__init__.py`.
-4. ضيفه في قايمة `LABS` في `app/__init__.py` عشان يظهر في الرئيسية.
-5. اكتب تقرير في `docs/` بنفس الشكل: وصف، CVSS، استغلال، دليل، إصلاح.
-6. اكتب اختبار في `tests/test_vulnerabilities.py` يثبت إن الثغرة شغالة.
+1. Create a file in `app/vulnerabilities/` with a `bp = Blueprint(...)` and the vulnerable route.
+2. Add a template in `app/templates/` that extends `base.html`.
+3. Register the blueprint in `app/vulnerabilities/__init__.py`.
+4. Add it to the `LABS` list in `app/__init__.py` so it appears on the home page.
+5. Write a report in `docs/` in the same shape: description, CVSS, exploitation, evidence, fix.
+6. Add a test in `tests/test_vulnerabilities.py` that proves the flaw is exploitable.
 
-## إزاي تاخد سكرين شوت جديد
+## Taking a new screenshot
 
-شغّل التطبيق، وبعدين:
+Start the app, then:
 
-1. افتح الصفحة واعمل الاستغلال (الفورم أو الـURL اللي في التقرير).
-2. صوّر الصفحة كاملة.
-3. حط الصورة في `docs/screenshots/` بنفس الاسم اللي التقرير بيشاور عليه.
+1. Open the page and perform the exploit (the form or URL in the report).
+2. Capture the full page.
+3. Save it into `docs/screenshots/` with the name the report already points at.
 
-## ملاحظات على التصميم
+## Design notes
 
-- كل ثغرة معزولة في ملفها: مفيش دالة مشتركة بين ثغرتين، عشان اللي يقرا ملف واحد يفهم ثغرة واحدة.
-- مفيش أي تعليقات في الكود؛ الشرح كله هنا وفي التقارير.
-- البيانات كلها وهمية: الحسابات والفواتير وأرقام الكروت.
-- الاختبارات بتفشل عن قصد لما الثغرة تتصلح، وده سلوك مقصود: اللاب مهمته يفضل قابل للاستغلال.
+- Every flaw is isolated in its own file: no shared helper between two flaws, so one file explains one flaw.
+- There are no comments in the code; the explanation lives here and in the reports.
+- All data is fake: accounts, invoices, card digits.
+- The tests fail on purpose when a flaw is fixed. That is intended: the lab has to stay exploitable.

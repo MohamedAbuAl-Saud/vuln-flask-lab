@@ -39,7 +39,7 @@ INSERT OR IGNORE INTO invoices (id, owner_id, customer, amount, card_last4, note
     (1003, 1, 'Lab Admin', 15400.75, '0001', 'internal budget transfer');
 
 INSERT OR IGNORE INTO comments (id, author, body) VALUES
-    (1, 'mohamed', 'اللاب ده للتعلم بس، مفيش بيانات حقيقية هنا.'),
+    (1, 'mohamed', 'This lab is for learning only, there is no real data here.'),
     (2, 'sara', 'Nice lab, the SSRF page is my favourite.');
 """
 
