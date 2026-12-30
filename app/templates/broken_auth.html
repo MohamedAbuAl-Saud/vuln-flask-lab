@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Broken Authentication · vuln-flask-lab{% endblock %}
+{% block content %}
+<h1>Broken Authentication</h1>
+<p class="lead">The token is a JWT-shaped string the server verifies itself. It accepts <code>alg: none</code>, so anyone can write their own claims and become admin.</p>
+
+<section class="panel">
+  <form method="post" class="stack">
+    <label>Username <input name="username" value="mohamed"></label>
+    <label>Password <input name="password" value="Password123"></label>
+    <button type="submit">Sign in</button>
+  </form>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+</section>
+
+{% if claims %}
+<section class="panel">
+  <h2>Current claims</h2>
+  <pre><code>{{ claims }}</code></pre>
+  <p><a class="button ghost" href="{{ url_for('broken_auth.admin') }}">Open admin panel</a></p>
+</section>
+{% endif %}
+
+{% if panel %}
+<section class="panel">
+  <h2>Admin panel</h2>
+  <table>
+    <thead><tr><th>id</th><th>username</th><th>password</th><th>role</th><th>email</th></tr></thead>
+    <tbody>
+      {% for user in panel %}
+      <tr><td>{{ user.id }}</td><td>{{ user.username }}</td><td>{{ user.password }}</td><td>{{ user.role }}</td><td>{{ user.email }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>Report</h2>
+  <p><a href="https://github.com/MohamedAbu-Al-Saud/vuln-flask-lab/blob/main/docs/08-broken-authentication.md">docs/08-broken-authentication.md</a></p>
+</section>
+{% endblock %}

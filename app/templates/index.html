@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Eight vulnerabilities, one small Flask app</h1>
+  <p>Every lab page is a real, working flaw: the form in front of you is exploitable. Each one has a written report in <code>docs/</code> with the CVSS score, the exploitation steps, the evidence and the fixed code.</p>
+  <div class="hero-actions">
+    <a class="button" href="{{ url_for('sqli.login') }}">Start with SQL injection</a>
+    <a class="button ghost" href="{{ url_for('broken_auth.index') }}">Try broken authentication</a>
+  </div>
+</section>
+
+<section class="grid">
+  {% for lab in labs %}
+  <a class="card" href="{{ url_for(lab.endpoint) }}">
+    <span class="severity sev-{{ lab.severity|lower }}">{{ lab.severity }}</span>
+    <h2>{{ lab.title }}</h2>
+    <span class="slug">/{{ lab.slug }}</span>
+  </a>
+  {% endfor %}
+</section>
+
+<section class="panel">
+  <h2>Run it</h2>
+  <pre><code>git clone https://github.com/MohamedAbu-Al-Saud/vuln-flask-lab.git
+cd vuln-flask-lab
+python -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -r requirements.txt
+python run.py</code></pre>
+  <p>Then open <code>http://127.0.0.1:5000</code>. Docker users: <code>docker compose up --build</code>.</p>
+</section>
+
+<section class="panel">
+  <h2>Test accounts</h2>
+  <table>
+    <thead><tr><th>Username</th><th>Password</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td>mohamed</td><td>Password123</td><td>user</td></tr>
+      <tr><td>sara</td><td>Sara2026!</td><td>user</td></tr>
+      <tr><td>admin</td><td>Sup3rAdm1n!</td><td>admin</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">These credentials exist so the labs work. They are not secrets, and this app must never hold real ones.</p>
+</section>
+{% endblock %}

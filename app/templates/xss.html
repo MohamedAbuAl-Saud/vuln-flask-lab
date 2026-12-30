@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}XSS · vuln-flask-lab{% endblock %}
+{% block content %}
+<h1>Cross-Site Scripting</h1>
+<p class="lead">Search results and guestbook entries are rendered as raw HTML. Whatever the browser receives, the browser runs.</p>
+
+<section class="panel">
+  <form method="get" class="row">
+    <input name="q" placeholder="search the guestbook" value="{{ query }}">
+    <button type="submit">Search</button>
+  </form>
+  {% if query %}
+  <h2>Results for</h2>
+  <div class="output">{{ query|safe }}</div>
+  {% endif %}
+  <p class="hint">Payload: <code>&lt;img src=x onerror="document.body.dataset.xss='fired'"&gt;</code> or <code>&lt;script&gt;alert(document.cookie)&lt;/script&gt;</code></p>
+</section>
+
+<section class="panel">
+  <h2>Guestbook</h2>
+  <form method="post" action="{{ url_for('xss.comment') }}" class="stack">
+    <label>Name <input name="author" value="guest"></label>
+    <label>Comment <textarea name="body" rows="3"></textarea></label>
+    <button type="submit">Post</button>
+  </form>
+  <div class="comments">
+    {% for comment in comments %}
+    <article class="comment">
+      <header>{{ comment.author }}</header>
+      <div>{{ comment.body|safe }}</div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Report</h2>
+  <p><a href="https://github.com/MohamedAbu-Al-Saud/vuln-flask-lab/blob/main/docs/02-xss.md">docs/02-xss.md</a></p>
+</section>
+{% endblock %}

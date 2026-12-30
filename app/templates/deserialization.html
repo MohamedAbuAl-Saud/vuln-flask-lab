@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Insecure Deserialization · vuln-flask-lab{% endblock %}
+{% block content %}
+<h1>Insecure Deserialization</h1>
+<p class="lead">Your theme preference is a pickled Python object stored in a cookie, and the app unpickles it on every request. Pickle runs code while it loads.</p>
+
+<section class="panel">
+  <form method="post" class="stack">
+    <label>Theme
+      <select name="theme">
+        <option value="dark" {% if prefs.theme == 'dark' %}selected{% endif %}>dark</option>
+        <option value="light" {% if prefs.theme == 'light' %}selected{% endif %}>light</option>
+      </select>
+    </label>
+    <label>Language
+      <select name="language">
+        <option value="en" {% if prefs.language == 'en' %}selected{% endif %}>en</option>
+        <option value="ar" {% if prefs.language == 'ar' %}selected{% endif %}>ar</option>
+      </select>
+    </label>
+    <button type="submit">Save preferences</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Decoded preferences</h2>
+  <dl class="facts">
+    <dt>theme</dt><dd>{{ prefs.theme }}</dd>
+    <dt>language</dt><dd>{{ prefs.language }}</dd>
+  </dl>
+  <h2>Cookie</h2>
+  <pre><code>{{ cookie }}</code></pre>
+</section>
+
+<section class="panel">
+  <h2>Report</h2>
+  <p><a href="https://github.com/MohamedAbu-Al-Saud/vuln-flask-lab/blob/main/docs/07-insecure-deserialization.md">docs/07-insecure-deserialization.md</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,5 @@
+Lab notes
+
+1. Start the app with python run.py
+2. Open every lab page and try the documented payload
+3. Read the matching report in docs/ for the fix

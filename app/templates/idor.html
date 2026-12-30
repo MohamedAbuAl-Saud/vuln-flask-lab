@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}IDOR · vuln-flask-lab{% endblock %}
+{% block content %}
+<h1>Insecure Direct Object Reference</h1>
+<p class="lead">The invoice page trusts the number in the URL. Your list only shows your invoices, but the detail route never checks who owns the row.</p>
+
+<section class="panel">
+  <h2>Your invoices</h2>
+  <table>
+    <thead><tr><th>id</th><th>customer</th><th>amount</th><th></th></tr></thead>
+    <tbody>
+      {% for invoice in invoices %}
+      <tr>
+        <td>{{ invoice.id }}</td>
+        <td>{{ invoice.customer }}</td>
+        <td>{{ '%.2f'|format(invoice.amount) }}</td>
+        <td><a href="{{ url_for('idor.invoice', invoice_id=invoice.id) }}">open</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="hint">Change the number: <code>/idor/invoice/1003</code> belongs to another user.</p>
+</section>
+
+{% if invoice %}
+<section class="panel">
+  <h2>Invoice {{ invoice.id }}</h2>
+  <dl class="facts">
+    <dt>Owner id</dt><dd>{{ invoice.owner_id }}</dd>
+    <dt>Customer</dt><dd>{{ invoice.customer }}</dd>
+    <dt>Amount</dt><dd>{{ '%.2f'|format(invoice.amount) }}</dd>
+    <dt>Card</dt><dd>**** **** **** {{ invoice.card_last4 }}</dd>
+    <dt>Note</dt><dd>{{ invoice.note }}</dd>
+  </dl>
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>Report</h2>
+  <p><a href="https://github.com/MohamedAbu-Al-Saud/vuln-flask-lab/blob/main/docs/03-idor.md">docs/03-idor.md</a></p>
+</section>
+{% endblock %}

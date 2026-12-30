@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · vuln-flask-lab{% endblock %}
+{% block content %}
+<h1>{{ code }}</h1>
+<p class="lead">{{ message }}</p>
+<p><a href="{{ url_for('main.index') }}">Back to the labs</a></p>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}SSRF · vuln-flask-lab{% endblock %}
+{% block content %}
+<h1>Server-Side Request Forgery</h1>
+<p class="lead">The URL preview fetches whatever you give it, from inside the server. Localhost-only endpoints answer to the server, so they answer to you.</p>
+
+<section class="panel">
+  <form method="get" class="row">
+    <input name="url" placeholder="https://example.com" value="{{ url }}">
+    <button type="submit">Fetch</button>
+  </form>
+  <p class="hint">Try: <code>http://127.0.0.1:5000/internal/secret</code></p>
+  <ul class="chips">
+    {% for sample in samples %}<li><a href="{{ url_for('ssrf.index', url=sample) }}">{{ sample }}</a></li>{% endfor %}
+  </ul>
+</section>
+
+{% if status or error %}
+<section class="panel">
+  <h2>Response {% if status %}<span class="badge">{{ status }}</span>{% endif %}</h2>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  {% if body %}<pre><code>{{ body }}</code></pre>{% endif %}
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>Report</h2>
+  <p><a href="https://github.com/MohamedAbu-Al-Saud/vuln-flask-lab/blob/main/docs/04-ssrf.md">docs/04-ssrf.md</a></p>
+</section>
+{% endblock %}

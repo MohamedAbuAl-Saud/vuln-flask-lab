@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}SQL Injection · vuln-flask-lab{% endblock %}
+{% block content %}
+<h1>SQL Injection</h1>
+<p class="lead">The login form builds the SQL query by gluing the input into the string. Type a quote and the query breaks; type the right payload and the query returns the admin row.</p>
+
+<section class="panel">
+  <form method="post" class="stack">
+    <label>Username <input name="username" autocomplete="off" value=""></label>
+    <label>Password <input name="password" autocomplete="off" value=""></label>
+    <button type="submit">Sign in</button>
+  </form>
+  <p class="hint">Payload to try: <code>' OR '1'='1' -- </code></p>
+</section>
+
+{% if query %}
+<section class="panel">
+  <h2>Query executed</h2>
+  <pre><code>{{ query }}</code></pre>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  {% if result %}
+  <h2>Rows returned</h2>
+  <table>
+    <thead><tr><th>id</th><th>username</th><th>role</th><th>email</th></tr></thead>
+    <tbody>
+      {% for row in result %}
+      <tr><td>{{ row.id }}</td><td>{{ row.username }}</td><td>{{ row.role }}</td><td>{{ row.email }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="success">You are now signed in as {{ result[0].username }}.</p>
+  {% else %}
+  <p class="muted">No rows. Check the payload.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>Report</h2>
+  <p><a href="https://github.com/MohamedAbu-Al-Saud/vuln-flask-lab/blob/main/docs/01-sql-injection.md">docs/01-sql-injection.md</a></p>
+</section>
+{% endblock %}

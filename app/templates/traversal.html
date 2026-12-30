@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Path Traversal · vuln-flask-lab{% endblock %}
+{% block content %}
+<h1>Path Traversal</h1>
+<p class="lead">The download route joins your filename to the upload folder and opens the result. Two dots walk out of the folder.</p>
+
+<section class="panel">
+  <form method="get" class="row">
+    <input name="name" placeholder="report.txt" value="{{ name }}">
+    <button type="submit">Download</button>
+  </form>
+  <p class="hint">Payload: <code>../app/config.py</code></p>
+  <ul class="chips">
+    {% for file in listing %}<li><a href="{{ url_for('traversal.index', name=file) }}">{{ file }}</a></li>{% endfor %}
+  </ul>
+</section>
+
+{% if name %}
+<section class="panel">
+  <h2>File</h2>
+  <p class="muted">{{ resolved }}</p>
+  <pre><code>{{ content }}</code></pre>
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>Report</h2>
+  <p><a href="https://github.com/MohamedAbu-Al-Saud/vuln-flask-lab/blob/main/docs/06-path-traversal.md">docs/06-path-traversal.md</a></p>
+</section>
+{% endblock %}

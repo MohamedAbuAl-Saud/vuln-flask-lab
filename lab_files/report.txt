@@ -1,0 +1,8 @@
+Quarterly report (sample file for the path traversal lab)
+
+Revenue: 12,400
+Costs: 9,100
+Margin: 3,300
+
+This file lives inside lab_files/. The traversal lab should read this file
+first, then walk out of the folder with ../ and read something it must not.

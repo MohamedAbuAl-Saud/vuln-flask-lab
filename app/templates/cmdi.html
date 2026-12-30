@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Command Injection · vuln-flask-lab{% endblock %}
+{% block content %}
+<h1>Command Injection</h1>
+<p class="lead">The ping page passes your host straight to a shell. A semicolon ends the ping and starts whatever follows.</p>
+
+<section class="panel">
+  <form method="get" class="row">
+    <input name="host" placeholder="127.0.0.1" value="{{ host }}">
+    <button type="submit">Ping</button>
+  </form>
+  <p class="hint">Payload: <code>127.0.0.1; id</code></p>
+</section>
+
+{% if command %}
+<section class="panel">
+  <h2>Command</h2>
+  <pre><code>{{ command }}</code></pre>
+  <h2>Output</h2>
+  <pre><code>{{ output }}</code></pre>
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>Report</h2>
+  <p><a href="https://github.com/MohamedAbu-Al-Saud/vuln-flask-lab/blob/main/docs/05-command-injection.md">docs/05-command-injection.md</a></p>
+</section>
+{% endblock %}
